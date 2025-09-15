@@ -18,7 +18,7 @@ module iso_eep_support
   
   real(dp) :: mass_eps = 1.0d-6
 
-  character(len=file_path) :: history_dir, eep_dir, iso_dir, eep_input_file
+  character(len=file_path) :: history_dir, eep_dir, iso_dir, eep_input_file,controls_file
 
   !stellar types for handling primary eeps
   integer, parameter :: unknown           =  1 !for initialization only
@@ -48,7 +48,7 @@ module iso_eep_support
   ! quantities from history file that need to be identified
   integer :: i_age, i_mass, i_logLH, i_logLHe, i_logTe, i_logL
   integer :: i_logg, i_Tc, i_Rhoc, i_Xc, i_Yc, i_he_core, i_co_core
-  integer :: i_Cc, i_gamma, i_surfH
+  integer :: i_Cc, i_gamma, i_surfH, i_mcenv
 
   ! for use when constructing EEP distance
   logical :: weight_center_rho_T_by_Xc
@@ -59,7 +59,7 @@ module iso_eep_support
   real(dp) :: Tc_scale=1d0
 
   !for columns
-  integer, parameter :: max_col = 180
+  integer, parameter :: max_col = 280   ! was 180 -PA
   integer :: ncol
   integer, parameter :: column_int=0
   integer, parameter :: column_dbl=1
@@ -85,6 +85,7 @@ module iso_eep_support
      logical :: merger = .false.
      logical :: write_distance = .false.
      logical :: he_star = .false.
+     logical :: has_BGB = .false.
      integer :: ncol, ntrack, neep, MESA_revision_number
      integer :: star_type = unknown
      integer :: nfil !number of filters
@@ -367,9 +368,9 @@ contains
   subroutine read_history_file(t,ierr)
     type(track), intent(inout) :: t
     integer, intent(out) :: ierr
-    character(len=8192) :: line
+    character(len=10000) :: line ! was 8192 -PA
     character(len=file_path) :: binfile
-    integer :: i, ilo, ihi, io, j, imass, iversion
+    integer :: i, ilo, ihi, io, j, imass, iversion,iZini,iYini
     integer, allocatable :: output(:) !ncol
     logical :: binfile_exists
 
@@ -403,25 +404,32 @@ contains
     !currently don't use all of this info, but could...
     imass=0
     iversion=0
+    iZini=0
+    iYini=0
     do j=1,3
        read(io,'(a)') line
-       do i=1,7
+       do i=1,11
           ilo =   1 + head*(i-1) + xtra*(i-1)
           ihi = ilo + head-1
           if(j==2)then
              if(adjustl(adjustr(line(ilo:ihi)))=='version_number') iversion=i
              if(adjustl(adjustr(line(ilo:ihi)))=='initial_mass')   imass=i
+             if(adjustl(adjustr(line(ilo:ihi)))=='initial_m')   imass=i
+             if(adjustl(adjustr(line(ilo:ihi)))=='initial_Z')      iZini=i
+             if(adjustl(adjustr(line(ilo:ihi)))=='initial_Y')       iYini=i
           else if(j==3)then
              if(i==iversion) read(line(ilo:ihi),*) t% MESA_revision_number
              if(i==imass) read(line(ilo:ihi),*) t% initial_mass
+             if(i==iZini) read(line(ilo:ihi),*) t% initial_Z
+             if(i==iYini) read(line(ilo:ihi),*) t% initial_Y
           endif
        enddo
     enddo
 
     read(io,*) !blank line
 
-    if(verbose) write(*,*) trim(t% filename), t% initial_Mass, t% MESA_revision_number
-
+    if(verbose) write(*,*) trim(t% filename),  t% MESA_revision_number, t% initial_mass,t% initial_Z, t% initial_Y
+ 
     !read first two lines of main section
     read(io,*)
     read(io,'(a)') line
@@ -909,6 +917,8 @@ contains
        iloop: do i=1,max_col
           ilo =   1 + main*(i-1) + xtra*(i-1)
           ihi = ilo + main-1
+          ihi = min(ihi,len(input))
+          
           if(adjustl(adjustr(input(ilo:ihi)))==trim(cols(j)% name))then
              output(j)=i
              have_col(j) = .true.
@@ -960,6 +970,7 @@ contains
     col_name='log_Teff'; i_logTe=locate_column(col_name,ierr)
     col_name='log_L'; i_logL=locate_column(col_name,ierr)
     col_name='log_g'; i_logg=locate_column(col_name,ierr)
+    i_Tc = -1
     col_name='log_center_T'; i_Tc=locate_column(col_name,ierr)
     col_name='log_center_Rho'; i_Rhoc=locate_column(col_name,ierr)
     col_name='center_h1'; i_Xc=locate_column(col_name,ierr)
@@ -967,6 +978,8 @@ contains
     col_name='center_c12'; i_Cc=locate_column(col_name,ierr)
     col_name='center_gamma'; i_gamma=locate_column(col_name,ierr)
     col_name='surface_h1'; i_surfH=locate_column(col_name,ierr)
+    i_mcenv = -1
+    col_name='mass_conv_envelope'; i_mcenv=locate_column(col_name,ierr)
     if(old_core_mass_names)then
        col_name='h1_boundary_mass'; i_he_core = locate_column(col_name,ierr)
        col_name='he4_boundary_mass'; i_co_core = locate_column(col_name,ierr)

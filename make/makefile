@@ -31,7 +31,7 @@ CHA=charlies_angel
 EEP_CMD=eep_cmd
 SPOT_EEP=spotify_eep
 
-basic: $(EEP) $(ISO) $(CMD)
+basic: $(EEP) 
 all: $(EEP) $(ISO) $(BLEND) $(TRK) $(INTMET) $(INTAGE) $(CMD) $(CHA) $(INTEEP) $(EEP_CMD) $(INTALF)
 
 $(CMD): make_cmd.o spotify.o iso_eep_color.o iso_eep_support.o BC_tables.o
@@ -110,5 +110,5 @@ BC_tables.o: $(SRC_DIR)/BC_tables.f90
 	$(FC) $(OMP) $(FFLAGS) $(INCLUDE) -c $<
 
 clean:
-	rm -f $(ISO_DIR)/$(EEP) $(ISO_DIR)/$(ISO) $(ISO_DIR)/$(BLEND) $(ISO_DIR)/$(TRK) $(ISO_DIR)/$(INTMET) $(ISO_DIR)/$(INTAGE) $(ISO_DIR)/$(CMD)
+	rm -f $(ISO_DIR)/$(EEP) $(ISO_DIR)/$(ISO) $(ISO_DIR)/$(BLEND) $(ISO_DIR)/$(TRK) $(ISO_DIR)/$(INTMET) $(ISO_DIR)/$(INTAGE) $(ISO_DIR)/$(CMD) $(ISO_DIR)/$(INTEEP) $(ISO_DIR)/$(CHA) $(ISO_DIR)/$(EEP_CMD) $(ISO_DIR)/$(INTALF)
 	rm -f *.mod *.o
