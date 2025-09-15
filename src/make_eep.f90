@@ -154,6 +154,8 @@ contains
 
 
 subroutine read_input_list(ierr)
+      ! same as read input but can read most of the information from input.example 
+      ! on its own, so you don't have to provide them
     integer, intent(out) :: ierr
 
     ierr=0
@@ -233,8 +235,8 @@ subroutine read_input_list(ierr)
     
         ierr = 0
         
-!        find_cmd = 'find '//trim(path)//'/*'//trim(extension)//' -maxdepth 1 > .file_name.txt'
-        find_cmd = 'ls -1 '//trim(path)//' > .file_name.txt'
+        find_cmd = 'find '//trim(path)//'/*'//trim(extension)//' -maxdepth 1 > .file_name.txt'
+      !   find_cmd = 'ls -1 '//trim(path)//' > .file_name.txt'
         call system(find_cmd,ierr)
         
         if (ierr/=0) return
@@ -259,7 +261,7 @@ subroutine read_input_list(ierr)
             file_list(i) = trim(str)
         end do
         
-        close(io)
+        close(io,status="delete")
         call free_iounit(io)
         
     end subroutine get_files_from_path
