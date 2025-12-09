@@ -79,23 +79,15 @@ def create_eep_input(zsun, vcrit, tracks_dir, eep_dir, nml_type, outfile):
 
 if __name__ == "__main__":
     
-    tracks_dir = '/proj/rodriguezlab/users/duncan_m/MESA_v11701/BH1_data'
+    tracks_dir = '/Users/poojan/softwares/MESA/history'
 
-    eeps_dir = '/proj/rodriguezlab/users/poojan/stellar_tracks/gaia/BH1'
-
-    do_helium = False
+    eeps_dir = '/Users/poojan/softwares/MESA/history'
 
     plot_iso = True
     
-    rot_list = ['w_00']#,'w_40','w_80']
-
-    rate_list = ['m15','p00','p15']
-
-    ovs_list = ['115','335','555']
-
     zsun = 0.02
 
-    vcrit_list = [0.0,0.4,0.8]
+    # vcrit_list = [0.0,0.4,0.8]
 
     kinds = ['hydrogen','helium']
 
