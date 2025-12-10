@@ -1,0 +1,29 @@
+#version string, max 8 characters
+example
+#initial Y, initial Z, [Fe/H], [alpha/Fe], v/vcrit (space separated)
+   0.2703 1.42857e-02   0.00        0.00     0.4
+#data directories: 1) history files, 2) eeps, 3) isochrones
+/home/poojan/softwares/MESA/Z0.014/M001.50_w0.6000_f0.0200_rotation
+data/eeps
+data/isochrones
+#read history_columns
+my_history_columns_basic.list
+#specify tracks
+10
+M001.50_w0.4000_f0.0200.eep      
+M002.09_w0.4000_f0.0200.eep    
+M002.92_w0.4000_f0.0200.eep    
+M004.07_w0.4000_f0.0200.eep
+M005.68_w0.4000_f0.0200.eep
+M007.92_w0.4000_f0.0200.eep
+M011.05_w0.4000_f0.0200.eep
+M015.42_w0.4000_f0.0200.eep
+M021.51_w0.4000_f0.0200.eep
+M030.00_w0.4000_f0.0200.eep
+#specify isochrones
+isochrones_example.txt
+min_max
+log10
+10
+8.6
+8.7

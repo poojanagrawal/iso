@@ -64,8 +64,8 @@ program make_isochrone
              stop ' make_iso: masses out of order'
         if( s(i)% has_phase.neqv.s(prev)% has_phase ) &
              stop ' make_iso: inconsistent phase info in tracks'
-        if( s(i)% MESA_revision_number /= s(prev)% MESA_revision_number )&
-             stop ' make_iso: inconsistent version number in tracks'
+      !   if( s(i)% MESA_revision_number /= s(prev)% MESA_revision_number )&
+      !        stop ' make_iso: inconsistent version number in tracks'
      endif
      ngood=ngood+1
   enddo
@@ -80,8 +80,8 @@ program make_isochrone
   enddo
 
   !above checks pass => these are safe assignments
-  set% iso(:)% has_phase = t(1)% has_phase
-  set% MESA_revision_number = t(1)% MESA_revision_number
+  set% iso(:)% has_phase = .false.!t(1)% has_phase
+  set% MESA_revision_number = s(1)% MESA_revision_number
   set% version_string = version_string
   set% Fe_div_H = Fe_div_H
   set% alpha_div_Fe = alpha_div_Fe

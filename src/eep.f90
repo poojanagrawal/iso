@@ -185,7 +185,7 @@ contains
         print*,'IAMS', t% EEP(ieep)
         if(check(t,ieep)) return; ieep=ieep+1
 
-        t% EEP(ieep) = TAMS(t,1d-4,t% EEP(ieep-1)+inc)      ! was 1d-12
+        t% EEP(ieep) = TAMS(t,8.7d-4,t% EEP(ieep-1)+inc)      ! was 1d-12
         print*, 'TAMS',t% EEP(ieep)
         if(check(t,ieep)) return; ieep=ieep+1
 

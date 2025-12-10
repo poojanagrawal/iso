@@ -57,13 +57,16 @@ def plot_hrd(files,
     plt.ylabel(r'log$_{10}$(L/L$_\odot$)')
     return
 
-def create_eep_input(zsun, vcrit, tracks_dir, eep_dir, nml_type, outfile):
+def create_eep_input(Zini,zsun, vcrit, tracks_dir, eep_dir, nml_type, outfile):
     """
     creating input file for iso
     """
+
+    Yini = 0.244 + 1.226 * Zini
+
     with open(outfile, "w") as f:
-        f.write("# zsun, v/vcrit (space separated)\n")
-        f.write(f"{zsun} {vcrit}\n")
+        f.write("# initial_Z, initial_Y , zsun, v/vcrit (space separated)\n")
+        f.write(f"{Zini} {Yini} {zsun} {vcrit}\n")
         f.write("# data directories: 1) history files, 2) eeps\n")
         f.write(f"{tracks_dir}\n")
         f.write(f"{eep_dir}\n")
@@ -156,7 +159,7 @@ for Zini,mass,rot,ovsf,xctrl in product(
 
 
         # create the input file
-        create_eep_input(zsun, rot, tracks_path, eeps_path, sub_folder, input_file)
+        create_eep_input(zsun, Zini,rot, tracks_path, eeps_path, sub_folder, input_file)
 
         # run iso to make eep tracks
         # run_cmd = "./make_eep %s > %s " %(input_file, log_file)

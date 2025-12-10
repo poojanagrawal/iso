@@ -44,8 +44,8 @@ program make_eeps
      write(*,*) trim(t% filename), t% neep, t% ntrack, t% star_type
      !now set header info
      t% he_star = do_he_star
-!     t% initial_Y = initial_Y
-!     t% initial_Z = initial_Z
+    t% initial_Y = initial_Y
+    t% initial_Z = initial_Z
 !     t% Fe_div_H  = Fe_div_H
      t% Fe_div_H = log10(t% initial_Z/zsun)
      t% alpha_div_Fe = 0.d0 !alpha_div_Fe
@@ -172,7 +172,7 @@ subroutine read_input_list(ierr)
        return
     endif
     read(io,*) !skip comment
-    read(io,*) zsun, v_div_vcrit
+    read(io,*)  initial_Z, initial_Y, zsun, v_div_vcrit
     read(io,*) !skip comment
     read(io,'(a)') history_dir
     read(io,'(a)') eep_dir

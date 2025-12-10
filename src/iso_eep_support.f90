@@ -419,17 +419,18 @@ contains
              if(adjustl(adjustr(line(ilo:ihi)))=='initial_Y')       iYini=i
           else if(j==3)then
              if(i==iversion) read(line(ilo:ihi),*) t% MESA_revision_number
-             if(i==imass) read(line(ilo:ihi),*) t% initial_mass
-             if(i==iZini) read(line(ilo:ihi),*) t% initial_Z
-             if(i==iYini) read(line(ilo:ihi),*) t% initial_Y
+               ! newer versions of MESA don't seem to have these by default
+            !  if(i==imass) read(line(ilo:ihi),*) t% initial_mass
+            !  if(i==iZini) read(line(ilo:ihi),*) t% initial_Z
+            !  if(i==iYini) read(line(ilo:ihi),*) t% initial_Y
           endif
        enddo
     enddo
 
     read(io,*) !blank line
 
-    if(verbose) write(*,*) trim(t% filename),  t% MESA_revision_number, t% initial_mass,t% initial_Z, t% initial_Y
- 
+    if(verbose) write(*,*) trim(t% filename), ' ', t% MESA_revision_number, t% initial_mass,t% initial_Z, t% initial_Y
+
     !read first two lines of main section
     read(io,*)
     read(io,'(a)') line
@@ -523,7 +524,7 @@ contains
     if(present(append_eep))then
        do_append_eep = append_eep
     else
-       do_append_eep = .true.
+       do_append_eep = .false.
     endif
 
     if(use_full_path)then
@@ -556,7 +557,7 @@ contains
     endif
 
     read(io,'(25x,a8)') x% version_string
-    read(io,'(25x,i8)') x% MESA_revision_number
+    read(io,'(25x,a8)') x% MESA_revision_number
     read(io,*) !comment line
     read(io,*) !comment line
     read(io,'(2x,f6.4,1p1e13.5,0p3f9.2)') x% initial_Y, x% initial_Z, x% Fe_div_H, x% alpha_div_Fe, x% v_div_vcrit
@@ -632,7 +633,7 @@ contains
     write(0,*) ' isochrone output file = ', trim(set% filename)
     open(newunit=io,file=trim(set% filename),action='write',status='unknown',iostat=ierr)
     write(io,'(a25,a8)') '# MIST version number  = ', set% version_string
-    write(io,'(a25,i8)') '# MESA revision number = ', set% MESA_revision_number
+    write(io,'(a25,a8)') '# MESA revision number = ', set% MESA_revision_number
     write(io,'(a88)') '# --------------------------------------------------------------------------------------'
     write(io,'(a88)') '#  Yinit        Zinit   [Fe/H]   [a/Fe]  v/vcrit                                        '
     write(io,'(a2,f6.4,1p1e13.5,0p3f9.2)') '# ', set% initial_Y, set% initial_Z, set% Fe_div_H, set% alpha_div_Fe, &
@@ -926,9 +927,9 @@ contains
           endif
        enddo iloop
     enddo
-    do j=1,ncol
-       if(.not.have_col(j)) write(*,*) 'do not have ', trim(cols(j)% name)
-    enddo
+   !  do j=1,ncol
+   !     if(.not.have_col(j)) write(*,*) 'do not have ', trim(cols(j)% name)
+   !  enddo
   end subroutine dict
 
   subroutine set_eep_interval(ierr)
