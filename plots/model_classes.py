@@ -1,14 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
-import glob
-import matplotlib as mpl 
-import re
-import os
 from abc import ABCMeta
-from abc import abstractproperty
 from matplotlib.collections import LineCollection
-from matplotlib.colors import ListedColormap, BoundaryNorm
 from collections import namedtuple
 
 
@@ -195,7 +189,11 @@ class MIST(Star):
         self.age = evolve_data["star_age"][start:lim]
         self.age = self.age*1E-6
         self.he_core_mass = evolve_data["he_core_mass"][start:lim]
-        self.co_core_mass = evolve_data["c_core_mass"][start:lim]
+        try:
+            self.co_core_mass = evolve_data["c_core_mass"][start:lim]
+        except:
+            self.co_core_mass = evolve_data["co_core_mass"][start:lim]
+
         try:
             self.mdot = abs(evolve_data["star_mdot"])[start:lim]
             if any(self.mdot)>0:
@@ -232,9 +230,9 @@ class MESA(Star):
         self._read_data(path,PreMS)
         
     def _read_data(self,path,PreMS):
-        with open(path) as f:
-            content = [line.split() for line in f]
-        hdr_list = content[self.header][0:]
+        # with open(path) as f:
+        #     content = [line.split() for line in f]
+        # hdr_list = content[self.header][0:]
         evolve_data = pd.read_table(path,skiprows=self.header, sep='\\s+')
 
         if PreMS == False:
@@ -247,7 +245,8 @@ class MESA(Star):
         self.log_Teff = evolve_data["log_Teff"]
         self.log_L = evolve_data["log_L"]
         self.log_R = evolve_data["log_R"]
-#         
+        self.model_number = evolve_data["model_number"]
+
         self.mass = evolve_data["star_mass"]
         self.age = evolve_data["star_age"]*1E-6
         self.mdot = abs(evolve_data["star_mdot"])
@@ -260,8 +259,10 @@ class MESA(Star):
         self.center_c12 = evolve_data["center_c12"]
         self.center_o16 = evolve_data["center_o16"]
         self.he_core_mass = evolve_data["he_core_mass"]
-        self.co_core_mass = evolve_data["c_core_mass"]
-        self.model_number = evolve_data["model_number"]
+        try:
+            self.co_core_mass = evolve_data["c_core_mass"]
+        except:
+            self.co_core_mass = evolve_data["co_core_mass"]
         try:
             self.mass_conv_envelope = evolve_data["mass_conv_envelope"]
             self.he_core_radius = evolve_data["he_core_radius"]

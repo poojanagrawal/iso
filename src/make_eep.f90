@@ -31,7 +31,8 @@ program make_eeps
   endif
 
   !read input file, set up columns, eeps, format specs
-!  call read_input(ierr)
+  if (.false.) call read_input(ierr)
+  
   call read_input_list(ierr)
   if(ierr/=0) stop 'make_eeps: failed in read_input'
 
@@ -198,6 +199,7 @@ subroutine read_input_list(ierr)
     call get_files_from_path(history_dir,'.data',history_files,ierr)
     
     num = size(history_files)
+    if (num==1) print*, history_files
     history_columns_list = 'inputs/my_history_columns.list'
     
     !set number of secondary EEPs between each primary EEP
@@ -235,7 +237,10 @@ subroutine read_input_list(ierr)
     
         ierr = 0
         
-        find_cmd = 'find '//trim(path)//'/*'//trim(extension)//' -maxdepth 1 > .file_name.txt'
+      find_cmd = 'find '//trim(path)//' -maxdepth 1 -name "*'//trim(extension)//'" -printf "%f\n" > .file_name.txt'
+
+
+      !   find_cmd = 'find '//trim(path)//'/*'//trim(extension)//' -maxdepth 1 > .file_name.txt'
       !   find_cmd = 'ls -1 '//trim(path)//' > .file_name.txt'
         call system(find_cmd,ierr)
         
@@ -260,7 +265,6 @@ subroutine read_input_list(ierr)
             if (ierr/=0) exit
             file_list(i) = trim(str)
         end do
-        
         close(io,status="delete")
         call free_iounit(io)
         

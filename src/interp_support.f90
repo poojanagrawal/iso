@@ -291,4 +291,97 @@ contains
     deallocate(initial_mass)
   end subroutine interpolate_mass
 
+  subroutine interpolate_var(a,b,ierr)
+    type(track), intent(in) :: a(:)
+    type(track), intent(inout) :: b
+    integer, intent(out) :: ierr
+    real(dp) :: f(3), dx, x(4), y(4), alfa, beta
+    real(dp), pointer :: variable(:)=>NULL() !(n)
+    integer :: i, j, k, m, mlo, mhi, n, iage, imass
+
+    ierr=0
+    dx=0d0; alfa=0d0; beta=0d0; x=0d0; y=0d0; iage=0; imass=0
+    n = size(a)
+
+    allocate(variable(n))
+    initial_mass = a(:)% initial_mass
+    m = binary_search(n, initial_mass, 1, b% initial_mass)
+    if(m<1 .or. m>=n)then
+       ierr=-1
+       return
+    endif
+
+    if(force_linear)then
+       mlo=max(m,1)
+       mhi=min(mlo+1,n)
+       if(mhi==mlo) mlo=mhi-1
+       if(a(mlo)% neep < a(mhi)% neep)then
+          k=mlo
+       else
+          k=mhi
+       endif
+    else
+       mlo = min(max(1,m-1),n-3)
+       mhi = max(min(m+2,n),4)
+       k = minloc(a(mlo:mhi)% neep,dim=1) + mlo - 1
+    endif
+
+    b% neep = a(k)% neep
+    b% ntrack = a(k)% ntrack
+    b% star_type = a(m)% star_type
+    b% version_string = a(m)% version_string
+    b% initial_Z = a(m)% initial_Z
+    b% initial_Y = a(m)% initial_Y
+    b% Fe_div_H = a(m)% Fe_div_H
+    b% alpha_div_Fe = a(m)% alpha_div_Fe
+    b% v_div_vcrit = a(m)% v_div_vcrit
+    b% ncol = a(m)% ncol
+    b% has_phase = a(m)% has_phase
+    allocate(b% cols(b% ncol))
+    b% cols = a(m)% cols
+    b% MESA_revision_number = a(m)% MESA_revision_number
+    allocate(b% eep(b% neep))
+    allocate(b% tr(b% ncol, b% ntrack))
+    if(b% has_phase) allocate(b% phase(b% ntrack))
+    b% eep = a(m)% eep(1:b% neep)
+    if(a(m)% has_phase) b% phase = a(m)% phase
+    b% tr = 0d0
+
+    if(force_linear)then
+       alfa = (b% initial_mass - a(mlo)% initial_mass)/(a(mhi)% initial_mass - a(mlo)% initial_mass)
+       beta = 1d0 - alfa
+    else
+       x = initial_mass(mlo:mhi)
+       dx = b% initial_mass - x(2)
+    endif
+
+    do i=1,b% ntrack
+       do j=1,b% ncol
+          if(force_linear)then
+             b% tr(j,i) = alfa*a(mhi)% tr(j,i) + beta*a(mlo)% tr(j,i)
+          else
+             do k=1,4
+                y(k) = a(mlo-1+k)% tr(j,i)
+             enddo
+             call interp_4pt_pm(x, y, f)
+             b% tr(j,i) = y(2) + dx*(f(1) + dx*(f(2) + dx*f(3)))
+          endif
+       enddo
+    enddo
+
+    do i=1,b% ncol
+       if(adjustl(adjustr(b% cols(i)% name)) == 'star_age') iage=i
+       if(adjustl(adjustr(b% cols(i)% name)) == 'star_mass') imass=i
+    enddo
+
+    !fix any problems
+    call PAV(b% tr(iage,:))
+    do i=2,b% ntrack
+       b% tr(imass,i) = min(b% tr(imass,i), b% tr(imass,i-1))
+    enddo
+
+    deallocate(initial_mass)
+  end subroutine interpolate_var
+
+
 end module interp_support

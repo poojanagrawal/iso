@@ -78,7 +78,7 @@ module iso_eep_support
   !holds an evolutionary track, use an array of these for multiple tracks
   type track
      character(len=file_path) :: filename, cmd_suffix
-     character(len=8) :: version_string
+     character(len=8) :: version_string, MESA_revision_number
      type(column), allocatable :: cols(:)
      logical :: has_phase = .false.
      logical :: ignore=.false.
@@ -86,7 +86,7 @@ module iso_eep_support
      logical :: write_distance = .false.
      logical :: he_star = .false.
      logical :: has_BGB = .false.
-     integer :: ncol, ntrack, neep, MESA_revision_number
+     integer :: ncol, ntrack, neep
      integer :: star_type = unknown
      integer :: nfil !number of filters
      character(len=20), allocatable :: labels(:) !(nfil) for mags
@@ -118,12 +118,12 @@ module iso_eep_support
 
   !holds a set of isochrones
   type isochrone_set
-     integer :: MESA_revision_number, number_of_isochrones
+     integer :: number_of_isochrones
      type(isochrone), allocatable :: iso(:)
      real(sp) :: Av, Rv
      real(dp) :: initial_Y, initial_Z, Fe_div_H, v_div_vcrit, alpha_div_Fe
      character(len=file_path) :: cmd_suffix, filename
-     character(len=8) :: version_string
+     character(len=8) :: MESA_revision_number, version_string
   end type isochrone_set
 
 contains
@@ -306,7 +306,7 @@ contains
     
     have_phase = adjustr(have_phase)
     write(io,'(a25,a8)') '# MIST version number  = ', x% version_string
-    write(io,'(a25,i8)') '# MESA revision number = ', x% MESA_revision_number
+    write(io,'(a25,a8)') '# MESA revision number = ', x% MESA_revision_number
     !                  123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
     write(io,'(a88)') '# --------------------------------------------------------------------------------------'
     write(io,'(a88)') '#  Yinit        Zinit   [Fe/H]   [a/Fe]  v/vcrit                                        '
@@ -399,7 +399,7 @@ contains
 
     ! if the binfile does not exist, then we read the history files and write new
     ! .bins.  slow.
-    open(newunit=io,file=trim(trim(history_dir) // '/' // t% filename),status='old',action='read')
+    open(newunit=io,file=trim(history_dir) // '/' // trim(t% filename),status='old',action='read')
     !read first 3 lines of header
     !currently don't use all of this info, but could...
     imass=0
@@ -797,7 +797,7 @@ contains
     io=99
     open(unit=io,file=trim(s% filename), action='read', status='old')
     read(io,'(25x,a8)') s% version_string
-    read(io,'(25x,i8)') s% MESA_revision_number
+    read(io,*) s% MESA_revision_number
     read(io,*) !comment line
     read(io,*) !comment line
     read(io,'(2x,f6.4,1p1e13.5,0p3f9.2)') s% initial_Y, s% initial_Z, s% Fe_div_H, s% alpha_div_Fe, s% v_div_vcrit

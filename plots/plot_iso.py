@@ -5,8 +5,8 @@ import matplotlib.pyplot as plt
 import glob
 import matplotlib as mpl
 import os
-import sys
-sys.path.append('/nas/longleaf/home/poojana/scripts/')
+# import sys
+# sys.path.append('/nas/longleaf/home/poojana/scripts/')
 
 from model_classes import MESA,MIST,Star
     

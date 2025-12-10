@@ -8,7 +8,7 @@ import os
 from itertools import product
 
 import sys
-sys.path.append('/nas/longleaf/home/poojana/scripts/')
+sys.path.append('plots')
 from model_classes import MESA,MIST
 
 
@@ -71,43 +71,68 @@ def create_eep_input(zsun, vcrit, tracks_dir, eep_dir, nml_type, outfile):
         f.write(f"{nml_type}\n")
 
     return
-# os.mkdir() is used to create a single directory, 
-#and it raises an error if the parent directory doesn’t exist.
 
-# os.makedirs() creates parent directories as needed, 
-#allowing the creation of nested directories, 
+THIS_DIR = '/home/poojan/softwares/MESA/' #os.getcwd()
 
-if __name__ == "__main__":
+run_folder = 'Z0.014'
+tracks_dir = os.path.join(THIS_DIR,run_folder)
+
+eeps_dir = '/Users/poojan/softwares/MESA/Z0.014'
+
+plot_iso = False
     
-    tracks_dir = '/Users/poojan/softwares/MESA/history'
+zsun = 0.014
 
-    eeps_dir = '/Users/poojan/softwares/MESA/history'
+Zlist = [0.014]#,0.008,0.045]
+Mlist = np.logspace(np.log10(1.5), np.log10(30), 10)
 
-    plot_iso = True
+Rot_list = [6e-1,4e-1,2e-1,1e-1,1e-2,1e-3,1e-4]
+
+Xctrl_list = ['']
+
+Ovsf_list = [0.01,0.012,0.02,0.022]
+
+Xctrl_list = ['rotation']
+Ovsf_list = [0.02]
+
+
+# kinds = ['hydrogen']#,'helium']
+
+# for sub_folder,eachrot,eachrate,eachovs in product(
+#      kinds, rot_list, rate_list, ovs_list):
     
-    zsun = 0.02
 
-    # vcrit_list = [0.0,0.4,0.8]
+sub_folder = 'hydrogen'   
 
-    kinds = ['hydrogen','helium']
+for Zini,mass,rot,ovsf,xctrl in product(
+     Zlist, Mlist,Rot_list, Ovsf_list, Xctrl_list):
 
-for sub_folder,eachrot,eachrate,eachovs in product(
-     kinds, rot_list, rate_list, ovs_list):
-    
+        if (rot==0.0) & (xctrl!=''):
+            continue
+
         # first get all the paths
+
+        run_folder = f"Z{Zini:.3f}"
+        Zfolder = os.path.join(THIS_DIR,run_folder)
+
+        name = f"M{mass:06.2f}_w{rot:.4f}_f{ovsf:.4f}"
+        if xctrl!='':
+            name = name + f"_{xctrl}"
+        print(name)
+
         if sub_folder == 'helium':
             do_helium = True
         else:
             do_helium = False
-            
-        name = eachrate+'_'+eachovs
 
-        tracks_path = os.path.join(tracks_dir,sub_folder,eachrot,name)
+        tracks_path = os.path.join(Zfolder,name)
     
         print('tracks path is', tracks_path)
         
-        base_path = os.path.join(eeps_dir,sub_folder,eachrot,name)
+        # base_path = os.path.join(eeps_dir,sub_folder,rot,name)
         
+        base_path = Zfolder
+
         eeps_path = os.path.join(base_path,'eeps')
         plot_path = os.path.join(base_path,'plots')
         
@@ -117,20 +142,35 @@ for sub_folder,eachrot,eachrate,eachovs in product(
         
         # check if required eep dirs exist, if not create them
         if os.path.exists(eeps_path):
-            print('eep path is', eeps_path)
+            print('eep path is', eeps_path,plot_path)
         else:
-            print('creating eep_folder: ',eeps_path)
+            print('creating eep_folder: ',eeps_path,plot_path)
             os.makedirs(eeps_path)
             os.makedirs(plot_path)
         
+        # os.mkdir() is used to create a single directory, 
+        #and it raises an error if the parent directory doesn’t exist.
+
+        # os.makedirs() creates parent directories as needed, 
+        #allowing the creation of nested directories, 
+
+
         # create the input file
-        create_eep_input(zsun, eachrot, tracks_path, eeps_path, sub_folder, input_file)
+        create_eep_input(zsun, rot, tracks_path, eeps_path, sub_folder, input_file)
 
         # run iso to make eep tracks
-        run_cmd = "./make_eep %s > %s " %(input_file, log_file)
+        # run_cmd = "./make_eep %s > %s " %(input_file, log_file)
+        run_cmd = f"./make_eep %s " %input_file
 
 #                print(run_cmd)
         os.system(run_cmd)
+        # mv file
+        src_name =  os.path.join(eeps_path,"history_MS.data.eep")
+        dest_name = os.path.join(eeps_path,name+".eep")
+        print(dest_name)
+        copy_cmd = f'mv {src_name} {dest_name}'
+        print(copy_cmd)
+        os.system(copy_cmd)
         
         #analyze eeps and make plots
         if plot_iso:
@@ -166,6 +206,7 @@ for sub_folder,eachrot,eachrate,eachovs in product(
                     print('saving file at',filename)
                     plt.savefig(filename, dpi=200,bbox_inches='tight',pad_inches=0.2)
                     plt.close()
+       
 
 
 
