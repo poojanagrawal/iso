@@ -27,13 +27,13 @@ output_to_eep_dir = .false.
    !will stop at this EEP number regardless of how many 
    !EEPs are in the .eep tracks
    set_max_eep_number = .false.
-   new_max_eep_number = 904
+   new_max_eep_number = 454
 
    do_smooth = .false.
 
    do_PAV = .false.
 
-   do_linear_interpolation = .true.
+   do_linear_interpolation = .false.
 
    !the age-delta variable allows you to select tracks within a given range of age
    !namely +/-log_age_delta for each EEP; only those within the limits will be

@@ -185,7 +185,7 @@ contains
         print*,'IAMS', t% EEP(ieep)
         if(check(t,ieep)) return; ieep=ieep+1
 
-        t% EEP(ieep) = TAMS(t,8.7d-4,t% EEP(ieep-1)+inc)      ! was 1d-12
+        t% EEP(ieep) = TAMS(t,1d-3,t% EEP(ieep-1)+inc)      ! was 1d-12
         print*, 'TAMS',t% EEP(ieep)
         if(check(t,ieep)) return; ieep=ieep+1
 
@@ -375,6 +375,7 @@ contains
     ! if the age of the last point > Max_Age, accept it
     if(t% initial_mass <= very_low_mass_limit .and. t% tr(i_age,t% ntrack) >= max_age) TAMS = t% ntrack
     if(t% merger) TAMS = t% ntrack
+    
   end function TAMS
 
   integer function RGBTip(t,guess)
