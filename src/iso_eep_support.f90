@@ -85,7 +85,8 @@ module iso_eep_support
      logical :: merger = .false.
      logical :: write_distance = .false.
      logical :: he_star = .false.
-     integer :: ncol, ntrack, neep, MESA_revision_number
+     integer :: ncol, ntrack, neep
+     character(len=8) :: MESA_revision_number
      integer :: star_type = unknown
      integer :: nfil !number of filters
      character(len=20), allocatable :: labels(:) !(nfil) for mags
@@ -117,12 +118,13 @@ module iso_eep_support
 
   !holds a set of isochrones
   type isochrone_set
-     integer :: MESA_revision_number, number_of_isochrones
+     integer :: number_of_isochrones
      type(isochrone), allocatable :: iso(:)
      real(sp) :: Av, Rv
      real(dp) :: initial_Y, initial_Z, Fe_div_H, v_div_vcrit, alpha_div_Fe
      character(len=file_path) :: cmd_suffix, filename
      character(len=8) :: version_string
+     character(len=8) :: MESA_revision_number
   end type isochrone_set
 
 contains
@@ -305,7 +307,7 @@ contains
     
     have_phase = adjustr(have_phase)
     write(io,'(a25,a8)') '# MIST version number  = ', x% version_string
-    write(io,'(a25,i8)') '# MESA revision number = ', x% MESA_revision_number
+    write(io,'(a25,a8)') '# MESA revision number = ', x% MESA_revision_number
     !                  123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890
     write(io,'(a88)') '# --------------------------------------------------------------------------------------'
     write(io,'(a88)') '#  Yinit        Zinit   [Fe/H]   [a/Fe]  v/vcrit                                        '
@@ -372,6 +374,7 @@ contains
     integer :: i, ilo, ihi, io, j, imass, iversion
     integer, allocatable :: output(:) !ncol
     logical :: binfile_exists
+    integer :: value, ios=0
 
     ierr = 0
     if(verbose)then
@@ -420,7 +423,20 @@ contains
 
     read(io,*) !blank line
 
-    if(verbose) write(*,*) trim(t% filename), t% initial_Mass, t% MESA_revision_number
+    if(verbose) write(*,*) trim(t% filename), t% MESA_revision_number
+
+    ! Since version r21.12.1 of MESA (which also corresponds to the switch from 
+    ! integer to string version number), core/layer mass values c_core_*, c_rich_layer, 
+    ! and o_core_* have been renamed to co_core_*, co_rich_layer_*, and one_core_*
+
+    read(t% MESA_revision_number, *, iostat=ios) value
+
+    ! Check if MESA version number is an integer
+    if (ios == 0) then 
+      cols(i_co_core)% name = 'c_core_mass'
+    else
+      cols(i_co_core)% name = 'co_core_mass'
+    endif
 
     !read first two lines of main section
     read(io,*)
@@ -548,7 +564,7 @@ contains
     endif
 
     read(io,'(25x,a8)') x% version_string
-    read(io,'(25x,i8)') x% MESA_revision_number
+    read(io,'(25x,a8)') x% MESA_revision_number
     read(io,*) !comment line
     read(io,*) !comment line
     read(io,'(2x,f6.4,1p1e13.5,0p3f9.2)') x% initial_Y, x% initial_Z, x% Fe_div_H, x% alpha_div_Fe, x% v_div_vcrit
@@ -624,7 +640,7 @@ contains
     write(0,*) ' isochrone output file = ', trim(set% filename)
     open(newunit=io,file=trim(set% filename),action='write',status='unknown',iostat=ierr)
     write(io,'(a25,a8)') '# MIST version number  = ', set% version_string
-    write(io,'(a25,i8)') '# MESA revision number = ', set% MESA_revision_number
+    write(io,'(a25,a8)') '# MESA revision number = ', set% MESA_revision_number
     write(io,'(a88)') '# --------------------------------------------------------------------------------------'
     write(io,'(a88)') '#  Yinit        Zinit   [Fe/H]   [a/Fe]  v/vcrit                                        '
     write(io,'(a2,f6.4,1p1e13.5,0p3f9.2)') '# ', set% initial_Y, set% initial_Z, set% Fe_div_H, set% alpha_div_Fe, &
@@ -789,7 +805,7 @@ contains
     io=99
     open(unit=io,file=trim(s% filename), action='read', status='old')
     read(io,'(25x,a8)') s% version_string
-    read(io,'(25x,i8)') s% MESA_revision_number
+    read(io,'(25x,a8)') s% MESA_revision_number
     read(io,*) !comment line
     read(io,*) !comment line
     read(io,'(2x,f6.4,1p1e13.5,0p3f9.2)') s% initial_Y, s% initial_Z, s% Fe_div_H, s% alpha_div_Fe, s% v_div_vcrit
@@ -907,7 +923,7 @@ contains
     if (verbose) write(*,*) 'number of columns: ', ncol
     do j=1,ncol
        iloop: do i=1,max_col
-          ilo =   1 + main*(i-1) + xtra*(i-1)
+          ilo =   1 + main*(i-1) + xtra*(i-1)                                                
           ihi = ilo + main-1
           if(adjustl(adjustr(input(ilo:ihi)))==trim(cols(j)% name))then
              output(j)=i

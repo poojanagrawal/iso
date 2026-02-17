@@ -350,7 +350,7 @@ contains
     Zsurf = pow10_sg(log_Z_div_Zsol + log_Z_sol)
 
     write(io,'(a25,a8)') '# MIST version         : ', t% version_string
-    write(io,'(a25,i8)') '# MESA revision number : ', t% MESA_revision_number
+    write(io,'(a25,a8)') '# MESA revision number : ', t% MESA_revision_number
     write(io,'(a25,a)') '# photometric system    : ', b(1)% photometric_system_string
     write(io,'(a88)') '# --------------------------------------------------------------------------------------'
     write(io,'(a88)') '#  Yinit        Zinit   [Fe/H]   [a/Fe]  v/vcrit                                        '
@@ -399,7 +399,7 @@ contains
     if(ierr/=0) return
 
     write(io,'(a25,a8)')  '# MIST version number  = ', set% version_string
-    write(io,'(a25,i8)')  '# MESA revision number = ', set% MESA_revision_number
+    write(io,'(a25,a8)')  '# MESA revision number = ', set% MESA_revision_number
     write(io,'(a25, a)')  '# photometric system   = ', b(1)% photometric_system_string
     write(io,'(a88)') '# --------------------------------------------------------------------------------------'
     write(io,'(a88)') '#  Yinit        Zinit   [Fe/H]   [a/Fe]  v/vcrit                                        '
